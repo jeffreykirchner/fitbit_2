@@ -805,24 +805,12 @@ class SessionPlayer(models.Model):
         '''
         true if the subject has synced their fitbit today
         '''
-        logger = logging.getLogger(__name__) 
-        d_today = todays_date(self.fitbit_time_zone).date()
-
         if not self.fitbit_last_synced:
             return False
-        
-        prm = main.models.Parameters.objects.first()
-        # tmz = pytz.timezone(prm.experiment_time_zone)
+
         tmz = pytz.timezone(self.fitbit_time_zone)
-
-        d_fitbit=self.fitbit_last_synced.astimezone(tmz).date()
-
-        #logger.info(f'fitbitSyncedToday {self} Today:{d_today} Last Synced:{d_fitbit}')
-
-        if d_fitbit >= d_today:
-            return True
-        else:
-            return False
+        today = datetime.now(tmz).date()
+        return self.fitbit_last_synced.astimezone(tmz).date() >= today
     
     def fitbit_synced_last_30_min(self):
         '''
@@ -1165,6 +1153,7 @@ class SessionPlayer(models.Model):
             "no_pay_percent" : todays_session_player_period.get_no_pay_percent() if todays_session_player_period else False,            
 
             "fitbit_last_synced" : self.get_fitbit_last_sync_str(),
+            "fitbit_synced_today" : self.fitbit_synced_today(),
             "fitbit_synced_last_30_min" : self.fitbit_synced_last_30_min(),
             "fitbit_user_id" : self.fitbit_user_id,
 
@@ -1245,6 +1234,7 @@ class SessionPlayer(models.Model):
 
            
             "fitbit_last_synced" : self.get_fitbit_last_sync_str(),
+            "fitbit_synced_today" : self.fitbit_synced_today(),
             "fitbit_synced_last_30_min" : self.fitbit_synced_last_30_min(),
             "fitbit_user_id" : self.fitbit_user_id,
 
@@ -1318,6 +1308,7 @@ class SessionPlayer(models.Model):
 
             "login_link" : reverse('subject_home', kwargs={'player_key': self.player_key}),
             "fitbit_last_synced" : self.get_fitbit_last_sync_str(),
+            "fitbit_synced_today" : self.fitbit_synced_today(),
             "fitbit_user_id" : self.fitbit_user_id,
 
             "checked_in_today" : todays_session_player_period.check_in if todays_session_player_period else None,
@@ -1330,7 +1321,3 @@ class SessionPlayer(models.Model):
             "previous_block_average_zone_minutes" :  previous_block_average_zone_minutes if previous_block_average_zone_minutes else "---",
             "study_average_zone_minutes" : self.cal_current_study_average_zone_minutes(),
         }
-
-
-
-        
