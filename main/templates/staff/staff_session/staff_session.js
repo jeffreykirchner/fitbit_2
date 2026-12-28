@@ -62,6 +62,12 @@ var app = Vue.createApp({
                     uploadEmailModal : null,
                     importSessionModal : null,
                 }},
+    computed: {
+        syncedTodayCount() {
+            if (!this.session || !this.session.session_players) return 0;
+            return this.session.session_players.filter(player => player.fitbit_synced_today).length;
+        },
+    },
     methods: {
 
         /** fire when websocket connects to server
@@ -367,5 +373,3 @@ var app = Vue.createApp({
 
 {%include "js/web_sockets.js"%}
 {%include "js/alert_dialog.js"%}
-
-  
