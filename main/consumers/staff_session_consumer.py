@@ -981,7 +981,7 @@ def take_fill_with_test_data(session_id, data):
     logger.info(f'take_take_fill_with_test_data: calc payments')
     
     return {"value" : "success",
-            "session_players" : [p.json() for p in session.session_players.all()],
+            "session_players" : session.get_staff_players_json(test_data=True),
             "median_zone_minutes" : [i.get_median_zone_minutes() for i in session.session_periods.all()],
 }
     
@@ -1157,7 +1157,7 @@ def take_import_session(session_id, data):
 
     session.import_connections(data["session_id"])
 
-    return {"value" : "success", "session_players" : [i.json_min() for i in session.session_players.all()]}
+    return {"value" : "success", "session_players" : session.get_staff_players_json()}
 
 def take_refresh_screens(session_id, data):
     '''

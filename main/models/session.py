@@ -681,6 +681,19 @@ class Session(models.Model):
         
         return False
     
+    def get_staff_players_json(self, *, test_data=False, **filters):
+        players = self.session_players.filter(**filters).annotate(
+            last_visit=models.Max("session_player_periods_b__last_login")
+        ).order_by("player_number")
+        tz = pytz.timezone(main.models.Parameters.objects.first().experiment_time_zone)
+        rows = []
+        for player in players:
+            row = player.json() if test_data else player.json_min()
+            row["last_visit"] = (player.last_visit.astimezone(tz).strftime("%m/%d/%Y %I:%M:%S %p")
+                                 if player.last_visit else "---")
+            rows.append(row)
+        return rows
+
     def json(self):
         '''
         return json object of model
@@ -731,7 +744,7 @@ class Session(models.Model):
 
             "finished":self.finished,
             "parameter_set": self.parameter_set.json(),
-            "session_players":[i.json_min() for i in self.session_players.filter(soft_delete=False)],
+            "session_players": self.get_staff_players_json(soft_delete=False),
             "invitation_text" : self.invitation_text,
             "invitation_subject" : self.invitation_subject,
             "is_before_first_period" : self.is_before_first_period(),

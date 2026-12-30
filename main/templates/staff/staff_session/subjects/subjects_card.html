@@ -97,6 +97,9 @@
                                     Shareable<br>Login Link
                                 </th> 
                                 <th scope="col" class = "text-center m-1 p-1 text-nowrap">
+                                    Last Visit
+                                </th>
+                                <th scope="col" class="text-center m-1 p-1 text-nowrap">
                                     Last Sync
                                 </th>
                                 <th scope="col" class = "text-center m-1 p-1 text-nowrap">
@@ -171,6 +174,9 @@
                                     <a v-bind:href="p.login_link">Login Link</a>
                                 </td>                                
                                 <td class="player_table_cell text-nowrap" >
+                                    [[p.last_visit]]
+                                </td>
+                                <td class="player_table_cell text-nowrap">
                                     [[p.fitbit_last_synced]]
                                 </td>
                                 <td class="player_table_cell text-nowrap text-center" >

@@ -1209,6 +1209,9 @@ class SessionPlayer(models.Model):
         #     period_number = todays_session_player_period.session_period.period_number
         # elif session. 
 
+        periods = self.session_player_periods_b.select_related('session_period')
+        last_visit = max((p for p in periods if p.last_login), key=lambda p: p.last_login, default=None)
+
         return{
             "id" : self.id,      
             "name" : self.name,
@@ -1234,7 +1237,8 @@ class SessionPlayer(models.Model):
 
             "chat" : chat,
 
-            "session_player_periods" : [i.json_for_staff() for i in self.session_player_periods_b.select_related('session_period')],
+            "session_player_periods" : [i.json_for_staff() for i in periods],
+            "last_visit" : last_visit.get_last_login_str() if last_visit else "---",
 
             # "current_block_earnings" : self.get_current_block_earnings(),
 
