@@ -612,7 +612,7 @@ class Session(models.Model):
 
     def average_azm_assign_groups(self, calc_for_yesterday, previous_pay_block):
         '''
-        assign groups based on average azm from previous pay block from highest to lowest
+        Assign groups by descending study average, using zero for disabled players only when sorting.
         '''
         
         if calc_for_yesterday:
@@ -622,7 +622,11 @@ class Session(models.Model):
 
         group_size = self.parameter_set.group_size
 
-        sorted_players = sorted(self.session_players.all(), key=lambda x: x.cal_current_study_average_zone_minutes(), reverse=True)
+        sorted_players = sorted(
+            self.session_players.all(),
+            key=lambda player: 0 if player.disabled else player.cal_current_study_average_zone_minutes(),
+            reverse=True,
+        )
 
         temp_group = 1
         temp_counter = 0
